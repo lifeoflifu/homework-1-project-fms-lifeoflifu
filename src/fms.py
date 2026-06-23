@@ -136,6 +136,30 @@ class ProjectCRUD(CRUD):
         * else, return None
     """
     def read(self, key) -> Project:
+        try:
+            with open(os.path.join("db", PRJ_FILE_NAME), "r") as prj_file:
+                for line in prj_file:
+                    line = line.strip()
+                    if line == "":
+                        continue
+                    cols = line.split(",")
+                    title = cols[0]
+                    if title == key:
+                        employees = []
+                        try:
+                            with open(os.path.join("db", title, EMP_FILE_NAME), "r") as emp_file:
+                                for emp_line in emp_file:
+                                    emp_line = emp_line.strip()
+                                    if emp_line == "":
+                                        continue
+                                    emp_cols = emp_line.split(",")
+                                    employee = Employee(int(emp_cols[0]), emp_cols[1], emp_cols[2])
+                                    employees.append(employee)
+                        except FileNotFoundError:
+                            pass
+                        return Project(title, cols[1], cols[2], int(cols[3]), employees)
+        except FileNotFoundError:
+            pass
         return None
 
     def delete(self, key) -> bool:
@@ -169,6 +193,21 @@ class DB:
     """
     @staticmethod
     def find_employee(id):
+        try:
+            for project in os.listdir("db"):
+                emp_file_path = os.path.join("db", project, EMP_FILE_NAME)
+                if os.path.isfile(emp_file_path):
+                    with open(emp_file_path, "r") as emp_file:
+                        for line in emp_file:
+                            line = line.strip()
+                            if line == "":
+                                continue
+                            cols = line.split(",")
+                            emp_id = int(cols[0])
+                            if emp_id == id:
+                                return Employee(emp_id, cols[1], cols[2])
+        except FileNotFoundError:
+            pass
         return None
 
 
